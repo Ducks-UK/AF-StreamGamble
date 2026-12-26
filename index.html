@@ -11,7 +11,6 @@
 :root {
     --bg:#090e18;
     --panel:#121b2b;
-    --panel2:#19263a;
     --border:#293a52;
     --text:#eaf0fa;
     --muted:#8496af;
@@ -204,12 +203,11 @@ input:focus,select:focus {
 .fill {
     height:100%;
     border-radius:20px;
-    min-width:0;
+    transition:width .3s;
 }
 
 .green-fill {background:var(--green)}
 .red-fill {background:var(--red)}
-.blue-fill {background:var(--blue)}
 
 .formula {
     padding:12px;
@@ -256,17 +254,17 @@ input:focus,select:focus {
     margin-top:12px;
 }
 
+.slider {
+    accent-color:var(--blue);
+    padding:0;
+}
+
 footer {
     text-align:center;
     font-size:9px;
     letter-spacing:1.5px;
     color:#50617b;
     margin-top:13px;
-}
-
-@media(min-height:850px) {
-    body {padding-top:25px}
-    .chart-container {height:225px}
 }
 
 @media(max-width:800px) {
@@ -304,6 +302,7 @@ footer {
         <label>CONSECUTIVE GAMES (X)</label>
         <input type="number" id="streak" min="1" max="10000" value="5">
     </div>
+
     <div>
         <label>STREAK TYPE</label>
         <select id="outcome">
@@ -311,12 +310,14 @@ footer {
             <option value="loss">Losing streak</option>
         </select>
     </div>
+
     <div>
-        <label>NEXT GAME OUTCOME</label>
-        <select id="nextOutcome">
-            <option value="win">Calculate next win</option>
-            <option value="loss">Calculate next loss</option>
-        </select>
+        <label>REVERSAL MODEL STRENGTH</label>
+        <input type="range" id="reversalRate"
+            class="slider" min="1" max="30" value="8">
+        <div class="formula-detail">
+            <span id="rateDisplay">8%</span> adjustment per game
+        </div>
     </div>
 </div>
 
@@ -391,13 +392,13 @@ footer {
     </div>
 
     <div class="panel next-panel">
-        <div class="section-title">NEXT GAME PROBABILITY</div>
+        <div class="section-title">NEXT GAME PREDICTION</div>
 
         <div class="next-card">
-            <div class="metric-label">CHANCE OF NEXT SELECTED RESULT</div>
+            <div class="metric-label">MODEL ESTIMATED WIN CHANCE</div>
             <div class="metric-value green" id="nextChance">40%</div>
             <div class="metric-desc" id="nextDescription">
-                Probability of winning the next game
+                Based on current streak length
             </div>
         </div>
 
@@ -406,7 +407,7 @@ footer {
             <strong id="nextWin">40%</strong>
         </div>
         <div class="track">
-            <div class="fill green-fill" style="width:40%"></div>
+            <div class="fill green-fill" id="nextWinBar" style="width:40%"></div>
         </div>
 
         <div class="next-row">
@@ -414,28 +415,26 @@ footer {
             <strong id="nextLoss">60%</strong>
         </div>
         <div class="track">
-            <div class="fill red-fill" style="width:60%"></div>
+            <div class="fill red-fill" id="nextLossBar" style="width:60%"></div>
         </div>
 
         <div class="formula">
-            <div class="section-title">NEXT GAME MATHEMATICS</div>
+            <div class="section-title">PREDICTION MATHEMATICS</div>
             <div class="formula-main" id="nextFormula">P(W) = 0.40</div>
-            <div class="formula-detail" id="nextCalculation">
-                P(L) = 0.60<br>
-                P(W) + P(L) = 1
-            </div>
+            <div class="formula-detail" id="nextCalculation"></div>
         </div>
 
         <div class="math-note">
-            Previous independent results do not change the
-            next game's probability.
+            Illustrative reversal model. It assumes longer streaks
+            increase the chance of a reversal. This is not evidence
+            that independent games become more predictable.
         </div>
     </div>
 
 </div>
 
 <footer>
-    PROBABILITY ENGINE V2.0 · INDEPENDENT TRIAL MODEL
+    PROBABILITY ENGINE V3.0 · STATISTICAL MODEL
 </footer>
 </div>
 
@@ -479,9 +478,37 @@ const chart = new Chart($("pieChart"), {
 function format(v) {
     if(v===0) return "0";
     if(v<0.000001) return v.toExponential(4);
+
     return v.toLocaleString("en-US",{
         maximumSignificantDigits:6
     });
+}
+
+// Illustrative streak-reversal model
+function calculatePrediction(streak,type,rate) {
+    const baseWin=0.40;
+    const baseLoss=0.60;
+
+    const reversalChance =
+        1-Math.pow(1-rate,streak);
+
+    let winProbability;
+
+    if(type==="loss") {
+        // Losing streak: model an increased chance of winning
+        winProbability =
+            baseWin+(1-baseWin)*reversalChance;
+    } else {
+        // Winning streak: model an increased chance of losing
+        winProbability =
+            baseWin*(1-reversalChance);
+    }
+
+    return {
+        win:winProbability,
+        loss:1-winProbability,
+        reversal:reversalChance
+    };
 }
 
 function update() {
@@ -489,23 +516,30 @@ function update() {
         Math.floor(Number($("streak").value)||1)));
 
     const type=$("outcome").value;
-    const next=$("nextOutcome").value;
+
+    const rate=Number($("reversalRate").value)/100;
+
+    $("rateDisplay").textContent=(rate*100)+"%";
 
     const p=type==="win"?0.4:0.6;
+
     const wins=Math.pow(0.4,x);
     const losses=Math.pow(0.6,x);
     const selected=type==="win"?wins:losses;
 
     const percentage=selected*100;
+
+    // Expected waiting time for first occurrence
     const expected=(1-selected)/((1-p)*selected);
 
     $("probability").textContent=format(percentage)+"%";
     $("chartCenter").textContent=format(percentage)+"%";
+
     $("odds").textContent="1 in "+format(1/selected);
 
-    $("waiting").textContent=expected>1e12?
-        expected.toExponential(3):
-        format(expected)+" games";
+    $("waiting").textContent=expected>1e12
+        ?expected.toExponential(3)
+        :format(expected)+" games";
 
     $("winText").textContent=format(wins*100)+"%";
     $("lossText").textContent=format(losses*100)+"%";
@@ -513,11 +547,14 @@ function update() {
     $("winBar").style.width=(wins*100)+"%";
     $("lossBar").style.width=(losses*100)+"%";
 
-    $("formula").textContent="P(X) = "+p.toFixed(2)+"^"+x;
+    $("formula").textContent=
+        "P(X) = "+p.toFixed(2)+"^"+x;
+
     $("calculation").textContent=
         "P(X) = "+selected.toExponential(6)+
         " | Percentage = "+format(percentage)+"%";
 
+    // Update pie chart
     chart.data.datasets[0].data=[
         percentage,
         100-percentage
@@ -530,34 +567,40 @@ function update() {
 
     chart.update();
 
-    // Next game probabilities
-    const nextP=next==="win"?0.4:0.6;
-    const nextColor=next==="win"?"var(--green)":"var(--red)";
+    // Calculate next game prediction
+    const prediction=calculatePrediction(x,type,rate);
 
-    $("nextChance").textContent=format(nextP*100)+"%";
-    $("nextChance").style.color=nextColor;
+    const winPercent=prediction.win*100;
+    const lossPercent=prediction.loss*100;
 
+    $("nextChance").textContent=format(winPercent)+"%";
     $("nextDescription").textContent=
-        "Probability of "+(next==="win"?"winning":"losing")+
-        " the next game";
+        "Estimated chance of winning the next game";
 
-    $("nextWin").textContent="40%";
-    $("nextLoss").textContent="60%";
+    $("nextWin").textContent=format(winPercent)+"%";
+    $("nextLoss").textContent=format(lossPercent)+"%";
+
+    $("nextWinBar").style.width=winPercent+"%";
+    $("nextLossBar").style.width=lossPercent+"%";
 
     $("nextFormula").textContent=
-        "P("+(next==="win"?"W":"L")+") = "+nextP.toFixed(2);
+        "P(W) = "+prediction.win.toFixed(5);
 
     $("nextCalculation").innerHTML=
-        "P(W) = 0.40<br>P(L) = 0.60<br>"+
-        "P(W) + P(L) = 1.00<br>"+
-        "Selected probability = "+nextP.toFixed(2);
+        "Streak length = "+x+
+        "<br>Base win probability = 0.40"+
+        "<br>Reversal adjustment = "+
+        format(prediction.reversal*100)+"%"+
+        "<br>Predicted win = "+format(winPercent)+"%"+
+        "<br>Predicted loss = "+format(lossPercent)+"%";
 }
 
 $("streak").addEventListener("input",update);
 $("outcome").addEventListener("change",update);
-$("nextOutcome").addEventListener("change",update);
+$("reversalRate").addEventListener("input",update);
 
 update();
 </script>
+
 </body>
 </html>
