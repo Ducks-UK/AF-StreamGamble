@@ -4,16 +4,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Streak Probability | Analytics</title>
+<title>Streak Probability | Ducks_UK</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <style>
 :root {
-    --bg:#090e18;
-    --panel:#121b2b;
+    --bg:#080d17;
+    --panel:#111b2b;
+    --panel2:#0b1423;
     --border:#293a52;
     --text:#eaf0fa;
-    --muted:#8496af;
+    --muted:#8799b2;
     --green:#39d9a7;
     --red:#ff627d;
     --blue:#73a5ff;
@@ -23,15 +24,15 @@
 
 body {
     margin:0;
+    padding:16px 22px;
+    min-height:100vh;
     background:var(--bg);
     color:var(--text);
     font-family:Arial,sans-serif;
-    min-height:100vh;
-    padding:15px 22px;
 }
 
 .container {
-    max-width:1300px;
+    max-width:1350px;
     margin:auto;
 }
 
@@ -39,30 +40,30 @@ header {
     display:flex;
     justify-content:space-between;
     align-items:center;
-    margin-bottom:13px;
+    margin-bottom:15px;
 }
 
 .eyebrow {
-    color:var(--blue);
     font-size:10px;
+    color:var(--blue);
     letter-spacing:2.5px;
     font-weight:bold;
 }
 
 h1 {
-    font-size:25px;
-    margin:6px 0;
+    font-size:26px;
+    margin:7px 0;
 }
 
 .subtitle {
-    color:var(--muted);
     font-size:12px;
+    color:var(--muted);
 }
 
 .status {
-    color:var(--green);
     border:1px solid #245d50;
-    padding:8px 12px;
+    color:var(--green);
+    padding:9px 13px;
     border-radius:6px;
     font-size:10px;
     letter-spacing:1px;
@@ -78,33 +79,33 @@ h1 {
 
 .section-title {
     font-size:10px;
+    letter-spacing:1.5px;
     color:var(--muted);
     font-weight:bold;
-    letter-spacing:1.5px;
-    margin-bottom:13px;
+    margin-bottom:14px;
 }
 
 .controls {
     display:grid;
-    grid-template-columns:1fr 1fr 1fr;
-    gap:13px;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
     margin-bottom:13px;
 }
 
 label {
     display:block;
-    font-size:10px;
     color:var(--muted);
+    font-size:10px;
     margin-bottom:7px;
 }
 
 input,select {
     width:100%;
-    background:#0b1321;
+    background:var(--panel2);
+    color:white;
     border:1px solid var(--border);
     border-radius:6px;
-    padding:11px;
-    color:white;
+    padding:12px;
     font-size:14px;
     outline:none;
 }
@@ -115,7 +116,7 @@ input:focus,select:focus {
 
 .metrics {
     display:grid;
-    grid-template-columns:repeat(3,1fr);
+    grid-template-columns:repeat(4,1fr);
     gap:12px;
     margin-bottom:13px;
 }
@@ -129,22 +130,22 @@ input:focus,select:focus {
 }
 
 .metric-label {
-    font-size:9px;
     color:var(--muted);
+    font-size:9px;
     letter-spacing:1px;
 }
 
 .metric-value {
     font-size:clamp(17px,2vw,24px);
     font-weight:bold;
-    margin-top:9px;
+    margin-top:10px;
     overflow-wrap:anywhere;
 }
 
 .metric-desc {
-    font-size:10px;
     color:var(--muted);
-    margin-top:6px;
+    font-size:10px;
+    margin-top:7px;
 }
 
 .green {color:var(--green)}
@@ -158,8 +159,8 @@ input:focus,select:focus {
 }
 
 .chart-container {
-    height:205px;
     position:relative;
+    height:210px;
     max-width:320px;
     margin:auto;
 }
@@ -172,23 +173,23 @@ input:focus,select:focus {
     justify-content:center;
     flex-direction:column;
     pointer-events:none;
-    padding-bottom:18px;
+    padding-bottom:20px;
 }
 
 .center-label strong {
-    font-size:23px;
+    font-size:24px;
 }
 
 .center-label span {
-    color:var(--muted);
     font-size:9px;
-    margin-top:4px;
+    color:var(--muted);
+    margin-top:5px;
 }
 
-.result-row {
+.row {
     display:flex;
     justify-content:space-between;
-    gap:10px;
+    gap:8px;
     font-size:11px;
     margin:17px 0 7px;
 }
@@ -208,43 +209,29 @@ input:focus,select:focus {
 
 .green-fill {background:var(--green)}
 .red-fill {background:var(--red)}
+.blue-fill {background:var(--blue)}
 
 .formula {
-    padding:12px;
-    background:#0b1321;
+    background:var(--panel2);
     border:1px solid var(--border);
+    padding:13px;
     border-radius:7px;
-    margin-top:12px;
+    margin-top:13px;
 }
 
 .formula-main {
-    color:var(--blue);
     font-family:Georgia,serif;
+    color:var(--blue);
     font-size:19px;
-    margin:8px 0;
+    margin:9px 0;
     overflow-wrap:anywhere;
 }
 
 .formula-detail {
     color:var(--muted);
     font-size:10px;
-    line-height:1.7;
+    line-height:1.9;
     overflow-wrap:anywhere;
-}
-
-.next-card {
-    background:#0b1321;
-    border:1px solid var(--border);
-    border-radius:8px;
-    padding:15px;
-    margin-top:10px;
-}
-
-.next-row {
-    display:flex;
-    justify-content:space-between;
-    font-size:12px;
-    margin:13px 0 6px;
 }
 
 .math-note {
@@ -254,33 +241,92 @@ input:focus,select:focus {
     margin-top:12px;
 }
 
-.slider {
-    accent-color:var(--blue);
-    padding:0;
+.future-item {
+    margin-top:15px;
 }
 
-footer {
-    text-align:center;
-    font-size:9px;
-    letter-spacing:1.5px;
-    color:#50617b;
+.future-heading {
+    display:flex;
+    justify-content:space-between;
+    font-size:11px;
+    margin-bottom:7px;
+}
+
+details {
     margin-top:13px;
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:10px;
+    overflow:hidden;
 }
 
-@media(max-width:800px) {
+summary {
+    padding:15px;
+    cursor:pointer;
+    color:var(--blue);
+    font-size:11px;
+    font-weight:bold;
+    letter-spacing:1px;
+}
+
+.math-content {
+    padding:16px;
+    border-top:1px solid var(--border);
+}
+
+.math-block {
+    background:var(--panel2);
+    padding:13px;
+    border-radius:7px;
+    margin-bottom:10px;
+}
+
+.math-block h3 {
+    font-size:11px;
+    color:var(--blue);
+    margin:0 0 10px;
+}
+
+.math-block p {
+    color:var(--muted);
+    font-size:11px;
+    line-height:1.9;
+    margin:4px 0;
+    overflow-wrap:anywhere;
+}
+
+.credits {
+    text-align:center;
+    padding:17px;
+    margin-top:13px;
+    border-top:1px solid var(--border);
+    color:var(--muted);
+    font-size:11px;
+    line-height:2;
+}
+
+.credits a {
+    color:var(--blue);
+    text-decoration:none;
+}
+
+.credits a:hover {
+    text-decoration:underline;
+}
+
+@media(max-width:850px) {
     .main-grid {grid-template-columns:1fr 1fr}
-    .next-panel {grid-column:span 2}
+    .metrics {grid-template-columns:1fr 1fr}
 }
 
 @media(max-width:550px) {
     body {padding:12px}
     header {align-items:flex-start;gap:10px}
-    h1 {font-size:20px}
+    h1 {font-size:21px}
     .status {font-size:8px}
-    .controls {grid-template-columns:1fr 1fr}
-    .metrics {grid-template-columns:1fr 1fr}
+    .controls {grid-template-columns:1fr}
     .main-grid {grid-template-columns:1fr}
-    .next-panel {grid-column:auto}
+    .metrics {grid-template-columns:1fr 1fr}
 }
 </style>
 </head>
@@ -291,164 +337,212 @@ footer {
 <header>
     <div>
         <div class="eyebrow">STATISTICAL ANALYSIS / 001</div>
-        <h1>Streak Probability</h1>
-        <div class="subtitle">Probability modelling and outcome analysis</div>
+        <h1>Streak Probability Calculator</h1>
+        <div class="subtitle">
+            Advanced probability modelling and streak analysis
+        </div>
     </div>
-    <div class="status">LIVE CALCULATIONS</div>
+    <div class="status">LIVE ENGINE</div>
 </header>
 
 <div class="panel controls">
     <div>
-        <label>CONSECUTIVE GAMES (X)</label>
-        <input type="number" id="streak" min="1" max="10000" value="5">
+        <label>CONSECUTIVE LOSSES / WINS (X)</label>
+        <input type="number" id="streak" min="1" max="10000" value="13">
     </div>
 
     <div>
         <label>STREAK TYPE</label>
         <select id="outcome">
-            <option value="win">Winning streak</option>
-            <option value="loss">Losing streak</option>
+            <option value="loss">Consecutive losses</option>
+            <option value="win">Consecutive wins</option>
         </select>
-    </div>
-
-    <div>
-        <label>REVERSAL MODEL STRENGTH</label>
-        <input type="range" id="reversalRate"
-            class="slider" min="1" max="30" value="8">
-        <div class="formula-detail">
-            <span id="rateDisplay">8%</span> adjustment per game
-        </div>
     </div>
 </div>
 
 <div class="metrics">
     <div class="metric">
         <div class="metric-label">STREAK PROBABILITY</div>
-        <div class="metric-value blue" id="probability">1.024%</div>
-        <div class="metric-desc">Probability of X consecutive results</div>
+        <div class="metric-value blue" id="streakChance">0.01306%</div>
+        <div class="metric-desc">Chance of exact X-game streak</div>
     </div>
 
     <div class="metric">
-        <div class="metric-label">RELATIVE ODDS</div>
-        <div class="metric-value" id="odds">1 in 97.66</div>
-        <div class="metric-desc">Per independent X-game block</div>
+        <div class="metric-label">NEXT GAME WIN</div>
+        <div class="metric-value green">40%</div>
+        <div class="metric-desc">Independent game probability</div>
     </div>
 
     <div class="metric">
-        <div class="metric-label">EXPECTED WAIT</div>
-        <div class="metric-value" id="waiting">--</div>
-        <div class="metric-desc">Games until first selected streak</div>
+        <div class="metric-label">NEXT GAME LOSS</div>
+        <div class="metric-value red">60%</div>
+        <div class="metric-desc">Independent game probability</div>
+    </div>
+
+    <div class="metric">
+        <div class="metric-label">EXPECTED WAIT FOR WIN</div>
+        <div class="metric-value blue">2.5</div>
+        <div class="metric-desc">Games on average</div>
     </div>
 </div>
 
 <div class="main-grid">
 
     <div class="panel">
-        <div class="section-title">PROBABILITY DISTRIBUTION</div>
+        <div class="section-title">STREAK DISTRIBUTION</div>
 
         <div class="chart-container">
             <canvas id="pieChart"></canvas>
             <div class="center-label">
-                <strong id="chartCenter">1.024%</strong>
+                <strong id="chartCenter">0.013%</strong>
                 <span>STREAK CHANCE</span>
             </div>
         </div>
 
         <div class="math-note">
-            Selected streak versus all other possible outcomes
-            in a block of X games.
+            Probability of the selected streak versus all other
+            possible X-game sequences.
         </div>
     </div>
 
     <div class="panel">
-        <div class="section-title">OUTCOME COMPARISON</div>
+        <div class="section-title">BASE GAME PROBABILITIES</div>
 
-        <div class="result-row">
-            <span class="green">WIN STREAK</span>
-            <span id="winText">1.024%</span>
+        <div class="row">
+            <span class="green">WIN</span>
+            <strong>40%</strong>
         </div>
         <div class="track">
-            <div class="fill green-fill" id="winBar"></div>
+            <div class="fill green-fill" style="width:40%"></div>
         </div>
 
-        <div class="result-row">
-            <span class="red">LOSS STREAK</span>
-            <span id="lossText">7.776%</span>
+        <div class="row">
+            <span class="red">LOSS</span>
+            <strong>60%</strong>
         </div>
         <div class="track">
-            <div class="fill red-fill" id="lossBar"></div>
+            <div class="fill red-fill" style="width:60%"></div>
         </div>
 
         <div class="formula">
-            <div class="section-title">STREAK FORMULA</div>
-            <div class="formula-main" id="formula">P(X) = 0.4⁵</div>
-            <div class="formula-detail" id="calculation"></div>
-        </div>
-
-        <div class="math-note">
-            P(X) = p<sup>X</sup><br>
-            p = selected outcome probability
-        </div>
-    </div>
-
-    <div class="panel next-panel">
-        <div class="section-title">NEXT GAME PREDICTION</div>
-
-        <div class="next-card">
-            <div class="metric-label">MODEL ESTIMATED WIN CHANCE</div>
-            <div class="metric-value green" id="nextChance">40%</div>
-            <div class="metric-desc" id="nextDescription">
-                Based on current streak length
+            <div class="section-title">NEXT GAME MATHEMATICS</div>
+            <div class="formula-main">P(W) = 0.40</div>
+            <div class="formula-detail">
+                P(L) = 0.60<br>
+                P(W) + P(L) = 1<br>
+                P(W | previous losses) = 0.40
             </div>
         </div>
 
-        <div class="next-row">
-            <span class="green">WIN</span>
-            <strong id="nextWin">40%</strong>
+        <div class="math-note">
+            Previous results do not alter the next game's probability
+            when games are independent.
         </div>
-        <div class="track">
-            <div class="fill green-fill" id="nextWinBar" style="width:40%"></div>
-        </div>
+    </div>
 
-        <div class="next-row">
-            <span class="red">LOSS</span>
-            <strong id="nextLoss">60%</strong>
-        </div>
-        <div class="track">
-            <div class="fill red-fill" id="nextLossBar" style="width:60%"></div>
-        </div>
+    <div class="panel">
+        <div class="section-title">FUTURE WIN PROBABILITY</div>
+
+        <div id="futureResults"></div>
 
         <div class="formula">
-            <div class="section-title">PREDICTION MATHEMATICS</div>
-            <div class="formula-main" id="nextFormula">P(W) = 0.40</div>
-            <div class="formula-detail" id="nextCalculation"></div>
+            <div class="section-title">AT LEAST ONE WIN</div>
+            <div class="formula-main" id="futureFormula">
+                1 - 0.6⁵
+            </div>
+            <div class="formula-detail" id="futureCalculation">
+                92.224%
+            </div>
         </div>
 
         <div class="math-note">
-            Illustrative reversal model. It assumes longer streaks
-            increase the chance of a reversal. This is not evidence
-            that independent games become more predictable.
+            The longer the future window, the greater the chance
+            of seeing at least one win.
         </div>
     </div>
 
 </div>
 
-<footer>
-    PROBABILITY ENGINE V3.0 · STATISTICAL MODEL
-</footer>
+<details>
+    <summary>ADVANCED MATHEMATICAL BREAKDOWN — EXPAND</summary>
+
+    <div class="math-content">
+
+        <div class="math-block">
+            <h3>01 / EXACT STREAK PROBABILITY</h3>
+            <p id="math1"></p>
+        </div>
+
+        <div class="math-block">
+            <h3>02 / CONDITIONAL PROBABILITY</h3>
+            <p id="math2"></p>
+        </div>
+
+        <div class="math-block">
+            <h3>03 / COMPLEMENT PROBABILITY</h3>
+            <p id="math3"></p>
+        </div>
+
+        <div class="math-block">
+            <h3>04 / EXPECTED WAITING TIME</h3>
+            <p id="math4"></p>
+        </div>
+
+        <div class="math-block">
+            <h3>05 / BINOMIAL DISTRIBUTION</h3>
+            <p id="math5"></p>
+        </div>
+
+        <div class="math-block">
+            <h3>06 / VARIANCE AND STANDARD DEVIATION</h3>
+            <p id="math6"></p>
+        </div>
+
+    </div>
+</details>
+
+<div class="credits">
+    <div>Designed and developed by <strong>Ducks_UK</strong></div>
+    <div>Original idea by <strong>AutismFather</strong></div>
+    <div>
+        <a href="https://www.youtube.com/@Ducks_UK"
+           target="_blank" rel="noopener noreferrer">
+            YouTube: Ducks_UK
+        </a>
+    </div>
+    <div>PROBABILITY ENGINE V4.0</div>
+</div>
+
 </div>
 
 <script>
 const $ = id => document.getElementById(id);
+
+const WIN = 0.40;
+const LOSS = 0.60;
+
+function fmt(n) {
+    if (!Number.isFinite(n)) return "N/A";
+    if (n === 0) return "0";
+    if (Math.abs(n) < 0.000001) return n.toExponential(5);
+
+    return n.toLocaleString("en-GB", {
+        maximumSignificantDigits: 7
+    });
+}
+
+function percent(n) {
+    return fmt(n * 100) + "%";
+}
 
 const chart = new Chart($("pieChart"), {
     type:"pie",
     data:{
         labels:["Selected streak","Everything else"],
         datasets:[{
-            data:[1.024,98.976],
+            data:[0.01306,99.98694],
             backgroundColor:["#73a5ff","#293a52"],
-            borderColor:"#121b2b",
+            borderColor:"#111b2b",
             borderWidth:3,
             hoverOffset:8
         }]
@@ -468,136 +562,141 @@ const chart = new Chart($("pieChart"), {
             },
             tooltip:{
                 callbacks:{
-                    label:c => c.label+": "+format(c.raw)+"%"
+                    label:c => c.label+": "+fmt(c.raw)+"%"
                 }
             }
         }
     }
 });
 
-function format(v) {
-    if(v===0) return "0";
-    if(v<0.000001) return v.toExponential(4);
-
-    return v.toLocaleString("en-US",{
-        maximumSignificantDigits:6
-    });
-}
-
-// Illustrative streak-reversal model
-function calculatePrediction(streak,type,rate) {
-    const baseWin=0.40;
-    const baseLoss=0.60;
-
-    const reversalChance =
-        1-Math.pow(1-rate,streak);
-
-    let winProbability;
-
-    if(type==="loss") {
-        // Losing streak: model an increased chance of winning
-        winProbability =
-            baseWin+(1-baseWin)*reversalChance;
-    } else {
-        // Winning streak: model an increased chance of losing
-        winProbability =
-            baseWin*(1-reversalChance);
-    }
-
-    return {
-        win:winProbability,
-        loss:1-winProbability,
-        reversal:reversalChance
-    };
-}
-
 function update() {
-    const x=Math.min(10000,Math.max(1,
-        Math.floor(Number($("streak").value)||1)));
+    const x = Math.min(10000, Math.max(1,
+        Math.floor(Number($("streak").value) || 1)));
 
-    const type=$("outcome").value;
+    const type = $("outcome").value;
 
-    const rate=Number($("reversalRate").value)/100;
+    const p = type === "win" ? WIN : LOSS;
+    const streakProbability = Math.pow(p,x);
 
-    $("rateDisplay").textContent=(rate*100)+"%";
+    const streakPercentage = streakProbability*100;
 
-    const p=type==="win"?0.4:0.6;
+    // Exact selected streak probability
+    $("streakChance").textContent = percent(streakProbability);
+    $("chartCenter").textContent = percent(streakProbability);
 
-    const wins=Math.pow(0.4,x);
-    const losses=Math.pow(0.6,x);
-    const selected=type==="win"?wins:losses;
-
-    const percentage=selected*100;
-
-    // Expected waiting time for first occurrence
-    const expected=(1-selected)/((1-p)*selected);
-
-    $("probability").textContent=format(percentage)+"%";
-    $("chartCenter").textContent=format(percentage)+"%";
-
-    $("odds").textContent="1 in "+format(1/selected);
-
-    $("waiting").textContent=expected>1e12
-        ?expected.toExponential(3)
-        :format(expected)+" games";
-
-    $("winText").textContent=format(wins*100)+"%";
-    $("lossText").textContent=format(losses*100)+"%";
-
-    $("winBar").style.width=(wins*100)+"%";
-    $("lossBar").style.width=(losses*100)+"%";
-
-    $("formula").textContent=
-        "P(X) = "+p.toFixed(2)+"^"+x;
-
-    $("calculation").textContent=
-        "P(X) = "+selected.toExponential(6)+
-        " | Percentage = "+format(percentage)+"%";
-
-    // Update pie chart
-    chart.data.datasets[0].data=[
-        percentage,
-        100-percentage
+    // Update chart
+    chart.data.datasets[0].data = [
+        streakPercentage,
+        100-streakPercentage
     ];
-
-    chart.data.datasets[0].backgroundColor=[
-        type==="win"?"#39d9a7":"#ff627d",
-        "#293a52"
+    chart.data.labels = [
+        x+" consecutive "+(type==="win"?"wins":"losses"),
+        "Everything else"
     ];
-
     chart.update();
 
-    // Calculate next game prediction
-    const prediction=calculatePrediction(x,type,rate);
+    // Future probabilities
+    const windows = [5,10,20];
+    let futureHTML = "";
 
-    const winPercent=prediction.win*100;
-    const lossPercent=prediction.loss*100;
+    windows.forEach(n => {
+        const atLeastOneWin = 1-Math.pow(LOSS,n);
+        futureHTML += `
+        <div class="future-item">
+            <div class="future-heading">
+                <span>At least one win in ${n} games</span>
+                <strong class="green">${percent(atLeastOneWin)}</strong>
+            </div>
+            <div class="track">
+                <div class="fill green-fill"
+                     style="width:${atLeastOneWin*100}%"></div>
+            </div>
+        </div>`;
+    });
 
-    $("nextChance").textContent=format(winPercent)+"%";
-    $("nextDescription").textContent=
-        "Estimated chance of winning the next game";
+    $("futureResults").innerHTML = futureHTML;
 
-    $("nextWin").textContent=format(winPercent)+"%";
-    $("nextLoss").textContent=format(lossPercent)+"%";
+    const fiveWinChance = 1-Math.pow(LOSS,5);
 
-    $("nextWinBar").style.width=winPercent+"%";
-    $("nextLossBar").style.width=lossPercent+"%";
+    $("futureFormula").textContent =
+        "1 - 0.6⁵ = "+percent(fiveWinChance);
 
-    $("nextFormula").textContent=
-        "P(W) = "+prediction.win.toFixed(5);
+    $("futureCalculation").textContent =
+        "1 - (0.6 × 0.6 × 0.6 × 0.6 × 0.6) = "+
+        percent(fiveWinChance);
 
-    $("nextCalculation").innerHTML=
-        "Streak length = "+x+
-        "<br>Base win probability = 0.40"+
-        "<br>Reversal adjustment = "+
-        format(prediction.reversal*100)+"%"+
-        "<br>Predicted win = "+format(winPercent)+"%"+
-        "<br>Predicted loss = "+format(lossPercent)+"%";
+    // Exact mathematical analysis
+    $("math1").innerHTML =
+        "P(X) = p<sup>X</sup><br>"+
+        "p = "+p+"<br>"+
+        "X = "+x+"<br>"+
+        "P(X) = "+p+"<sup>"+x+"</sup><br>"+
+        "P(X) = "+streakProbability.toExponential(8)+"<br>"+
+        "Percentage = "+percent(streakProbability);
+
+    $("math2").innerHTML =
+        "P(W | L<sup>"+x+"</sup>) = P(W) × P(L<sup>"+x+
+        "</sup>)/P(L<sup>"+x+"</sup>)<br>"+
+        "For independent games, the previous loss sequence "+
+        "does not affect the next result.<br>"+
+        "P(W | L<sup>"+x+"</sup>) = 0.40<br>"+
+        "P(L | L<sup>"+x+"</sup>) = 0.60";
+
+    $("math3").innerHTML =
+        "P(at least one win in n games) = 1 - P(no wins)<br>"+
+        "= 1 - (0.60)<sup>n</sup><br>"+
+        "For n = 5: "+percent(fiveWinChance)+"<br>"+
+        "For n = 10: "+percent(1-Math.pow(LOSS,10))+"<br>"+
+        "For n = 20: "+percent(1-Math.pow(LOSS,20));
+
+    // Geometric waiting time for a win
+    const expectedWinWait = 1/WIN;
+    const variance = (1-WIN)/(WIN*WIN);
+    const sd = Math.sqrt(variance);
+
+    $("math4").innerHTML =
+        "E(T) = 1/p<br>"+
+        "E(T) = 1/0.40 = "+expectedWinWait+" games<br>"+
+        "Var(T) = (1-p)/p² = "+variance+"<br>"+
+        "Standard deviation = "+sd.toFixed(4)+" games.";
+
+    // Binomial distribution for the next 5 games
+    const n = 5;
+    const k = 2;
+
+    function combination(n,k) {
+        let result=1;
+        for(let i=1;i<=k;i++) {
+            result=result*(n-i+1)/i;
+        }
+        return result;
+    }
+
+    const exactlyTwo =
+        combination(n,k) *
+        Math.pow(WIN,k) *
+        Math.pow(LOSS,n-k);
+
+    $("math5").innerHTML =
+        "P(K = k) = C(n,k) × p<sup>k</sup> × (1-p)<sup>n-k</sup><br>"+
+        "For exactly 2 wins in 5 games:<br>"+
+        "C(5,2) × 0.4² × 0.6³<br>"+
+        "Probability = "+percent(exactlyTwo);
+
+    const binomialMean = n*WIN;
+    const binomialVariance = n*WIN*LOSS;
+    const binomialSD = Math.sqrt(binomialVariance);
+
+    $("math6").innerHTML =
+        "For 5 independent games:<br>"+
+        "Mean = np = "+binomialMean+" wins<br>"+
+        "Variance = np(1-p) = "+binomialVariance+"<br>"+
+        "Standard deviation = "+binomialSD.toFixed(4);
+
 }
 
 $("streak").addEventListener("input",update);
 $("outcome").addEventListener("change",update);
-$("reversalRate").addEventListener("input",update);
 
 update();
 </script>
