@@ -1,0 +1,249 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Win/Loss Probability Calculator</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #10131c;
+        color: white;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        padding: 20px;
+    }
+
+    .container {
+        background: #1b2030;
+        padding: 30px;
+        border-radius: 20px;
+        width: 100%;
+        max-width: 550px;
+        text-align: center;
+        box-shadow: 0 10px 40px #0006;
+    }
+
+    h1 {
+        margin-top: 0;
+        font-size: 27px;
+    }
+
+    .subtitle {
+        color: #9da7bb;
+        margin-bottom: 25px;
+    }
+
+    input {
+        width: 100%;
+        padding: 15px;
+        font-size: 20px;
+        border-radius: 10px;
+        border: 1px solid #414a60;
+        background: #10131c;
+        color: white;
+        text-align: center;
+        margin: 10px 0 25px;
+    }
+
+    .chart-container {
+        max-width: 330px;
+        margin: auto;
+    }
+
+    .results {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        margin-top: 25px;
+    }
+
+    .result {
+        background: #252c3e;
+        border-radius: 12px;
+        padding: 18px 10px;
+    }
+
+    .win {
+        color: #36d399;
+    }
+
+    .loss {
+        color: #ff647c;
+    }
+
+    .percentage {
+        font-size: 23px;
+        font-weight: bold;
+        margin-top: 8px;
+        overflow-wrap: anywhere;
+    }
+
+    .other {
+        margin-top: 15px;
+        background: #252c3e;
+        padding: 15px;
+        border-radius: 12px;
+        color: #b9c1d1;
+    }
+
+    .info {
+        margin-top: 25px;
+        color: #929db2;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🎲 Win / Loss Calculator</h1>
+
+    <p class="subtitle">
+        What's the chance of getting X wins or losses in a row?
+    </p>
+
+    <label for="streak">Number of consecutive games (X)</label>
+
+    <input
+        type="number"
+        id="streak"
+        min="1"
+        max="10000"
+        value="5"
+    >
+
+    <div class="chart-container">
+        <canvas id="chart"></canvas>
+    </div>
+
+    <div class="results">
+
+        <div class="result">
+            <div class="win">🟢 X WINS</div>
+            <div class="percentage win" id="winResult">0%</div>
+        </div>
+
+        <div class="result">
+            <div class="loss">🔴 X LOSSES</div>
+            <div class="percentage loss" id="lossResult">0%</div>
+        </div>
+
+    </div>
+
+    <div class="other">
+        Neither all wins nor all losses:
+        <strong id="otherResult">0%</strong>
+    </div>
+
+    <div class="info">
+        Win chance per game: 40%<br>
+        Loss chance per game: 60%<br><br>
+        Assumes every game is independent.
+    </div>
+
+</div>
+
+<script>
+    const input = document.getElementById("streak");
+
+    const winResult = document.getElementById("winResult");
+    const lossResult = document.getElementById("lossResult");
+    const otherResult = document.getElementById("otherResult");
+
+    const ctx = document.getElementById("chart");
+
+    const chart = new Chart(ctx, {
+        type: "pie",
+        data: {
+            labels: [
+                "X Wins",
+                "X Losses",
+                "Neither"
+            ],
+            datasets: [{
+                data: [0, 0, 100],
+                backgroundColor: [
+                    "#36d399",
+                    "#ff647c",
+                    "#414b61"
+                ],
+                borderWidth: 2,
+                borderColor: "#1b2030"
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: "bottom",
+                    labels: {
+                        color: "white",
+                        padding: 20
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return context.label + ": " +
+                                context.parsed.toFixed(6) + "%";
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    function updateChart() {
+        const x = Math.min(
+            10000,
+            Math.max(1, Math.floor(Number(input.value) || 1))
+        );
+
+        const wins = Math.pow(0.4, x) * 100;
+        const losses = Math.pow(0.6, x) * 100;
+        const neither = 100 - wins - losses;
+
+        function format(value) {
+            if (value === 0) return "0%";
+            if (value < 0.000001) {
+                return value.toExponential(4) + "%";
+            }
+            return value.toLocaleString("en-US", {
+                maximumSignificantDigits: 7
+            }) + "%";
+        }
+
+        winResult.textContent = format(wins);
+        lossResult.textContent = format(losses);
+        otherResult.textContent = format(neither);
+
+        chart.data.datasets[0].data = [
+            wins,
+            losses,
+            neither
+        ];
+
+        chart.update();
+    }
+
+    input.addEventListener("input", updateChart);
+
+    updateChart();
+</script>
+
+</body>
+</html>
