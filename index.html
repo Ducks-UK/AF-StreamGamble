@@ -4,227 +4,285 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Streak Probability | Statistics</title>
+<title>Streak Probability | Analytics</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <style>
 :root {
-    --bg: #090d16;
-    --panel: #111827;
-    --panel2: #172133;
-    --border: #26344a;
-    --text: #e8eef8;
-    --muted: #8493aa;
-    --green: #38d9a9;
-    --red: #ff627d;
-    --blue: #6d9eff;
+    --bg:#090e18;
+    --panel:#121b2b;
+    --panel2:#19263a;
+    --border:#293a52;
+    --text:#eaf0fa;
+    --muted:#8496af;
+    --green:#39d9a7;
+    --red:#ff627d;
+    --blue:#73a5ff;
 }
 
-* { box-sizing: border-box; }
+* {box-sizing:border-box}
 
 body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font-family: Inter, Arial, sans-serif;
-    min-height: 100vh;
-    padding: 35px 18px;
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:Arial,sans-serif;
+    min-height:100vh;
+    padding:15px 22px;
 }
 
 .container {
-    max-width: 1050px;
-    margin: auto;
+    max-width:1300px;
+    margin:auto;
 }
 
 header {
-    margin-bottom: 30px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:13px;
 }
 
 .eyebrow {
-    color: var(--blue);
-    font-size: 11px;
-    letter-spacing: 3px;
-    font-weight: bold;
+    color:var(--blue);
+    font-size:10px;
+    letter-spacing:2.5px;
+    font-weight:bold;
 }
 
 h1 {
-    font-size: 32px;
-    margin: 12px 0 8px;
-    letter-spacing: -1px;
+    font-size:25px;
+    margin:6px 0;
 }
 
 .subtitle {
-    color: var(--muted);
-    font-size: 14px;
+    color:var(--muted);
+    font-size:12px;
+}
+
+.status {
+    color:var(--green);
+    border:1px solid #245d50;
+    padding:8px 12px;
+    border-radius:6px;
+    font-size:10px;
+    letter-spacing:1px;
 }
 
 .panel {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 24px;
-    margin-bottom: 18px;
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:11px;
+    padding:17px;
+    min-width:0;
 }
 
 .section-title {
-    font-size: 13px;
-    font-weight: bold;
-    letter-spacing: 1px;
-    color: var(--muted);
-    margin-bottom: 20px;
+    font-size:10px;
+    color:var(--muted);
+    font-weight:bold;
+    letter-spacing:1.5px;
+    margin-bottom:13px;
 }
 
 .controls {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
+    display:grid;
+    grid-template-columns:1fr 1fr 1fr;
+    gap:13px;
+    margin-bottom:13px;
 }
 
 label {
-    display: block;
-    color: var(--muted);
-    font-size: 12px;
-    margin-bottom: 9px;
+    display:block;
+    font-size:10px;
+    color:var(--muted);
+    margin-bottom:7px;
 }
 
-input, select {
-    width: 100%;
-    background: #0b1220;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 14px;
-    color: var(--text);
-    font-size: 16px;
-    outline: none;
+input,select {
+    width:100%;
+    background:#0b1321;
+    border:1px solid var(--border);
+    border-radius:6px;
+    padding:11px;
+    color:white;
+    font-size:14px;
+    outline:none;
 }
 
-input:focus, select:focus {
-    border-color: var(--blue);
+input:focus,select:focus {
+    border-color:var(--blue);
 }
 
 .metrics {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 14px;
-    margin-bottom: 18px;
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:12px;
+    margin-bottom:13px;
 }
 
 .metric {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 20px;
-    min-width: 0;
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:15px;
+    min-width:0;
 }
 
 .metric-label {
-    color: var(--muted);
-    font-size: 11px;
-    letter-spacing: 1px;
-    margin-bottom: 14px;
+    font-size:9px;
+    color:var(--muted);
+    letter-spacing:1px;
 }
 
 .metric-value {
-    font-size: clamp(17px, 3vw, 25px);
-    font-weight: bold;
-    overflow-wrap: anywhere;
+    font-size:clamp(17px,2vw,24px);
+    font-weight:bold;
+    margin-top:9px;
+    overflow-wrap:anywhere;
 }
 
-.metric-description {
-    color: var(--muted);
-    font-size: 11px;
-    margin-top: 10px;
+.metric-desc {
+    font-size:10px;
+    color:var(--muted);
+    margin-top:6px;
 }
 
-.green { color: var(--green); }
-.red { color: var(--red); }
-.blue { color: var(--blue); }
+.green {color:var(--green)}
+.red {color:var(--red)}
+.blue {color:var(--blue)}
 
-.dashboard {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 18px;
+.main-grid {
+    display:grid;
+    grid-template-columns:1fr 1fr 1fr;
+    gap:13px;
 }
 
 .chart-container {
-    width: 100%;
-    max-width: 350px;
-    margin: auto;
+    height:205px;
+    position:relative;
+    max-width:320px;
+    margin:auto;
 }
 
-.formula {
-    background: #0b1220;
-    border: 1px solid var(--border);
-    padding: 20px;
-    border-radius: 10px;
-    margin-top: 15px;
-    overflow-wrap: anywhere;
+.center-label {
+    position:absolute;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    pointer-events:none;
+    padding-bottom:18px;
 }
 
-.formula-main {
-    font-family: Georgia, serif;
-    font-size: 22px;
-    color: var(--blue);
-    margin: 12px 0;
+.center-label strong {
+    font-size:23px;
 }
 
-.formula-detail {
-    color: var(--muted);
-    font-size: 12px;
-    line-height: 1.8;
+.center-label span {
+    color:var(--muted);
+    font-size:9px;
+    margin-top:4px;
 }
 
-.bar-row {
-    margin: 20px 0;
-}
-
-.bar-heading {
-    display: flex;
-    justify-content: space-between;
-    font-size: 12px;
-    margin-bottom: 8px;
-    gap: 10px;
+.result-row {
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    font-size:11px;
+    margin:17px 0 7px;
 }
 
 .track {
-    height: 8px;
-    border-radius: 20px;
-    background: #26344a;
-    overflow: hidden;
+    height:7px;
+    border-radius:20px;
+    background:#29364b;
+    overflow:hidden;
 }
 
 .fill {
-    height: 100%;
-    border-radius: 20px;
-    transition: width .3s;
+    height:100%;
+    border-radius:20px;
+    min-width:0;
 }
 
-.green-fill { background: var(--green); }
-.red-fill { background: var(--red); }
+.green-fill {background:var(--green)}
+.red-fill {background:var(--red)}
+.blue-fill {background:var(--blue)}
 
-.note {
-    color: var(--muted);
-    font-size: 12px;
-    line-height: 1.8;
+.formula {
+    padding:12px;
+    background:#0b1321;
+    border:1px solid var(--border);
+    border-radius:7px;
+    margin-top:12px;
+}
+
+.formula-main {
+    color:var(--blue);
+    font-family:Georgia,serif;
+    font-size:19px;
+    margin:8px 0;
+    overflow-wrap:anywhere;
+}
+
+.formula-detail {
+    color:var(--muted);
+    font-size:10px;
+    line-height:1.7;
+    overflow-wrap:anywhere;
+}
+
+.next-card {
+    background:#0b1321;
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:15px;
+    margin-top:10px;
+}
+
+.next-row {
+    display:flex;
+    justify-content:space-between;
+    font-size:12px;
+    margin:13px 0 6px;
+}
+
+.math-note {
+    color:var(--muted);
+    font-size:10px;
+    line-height:1.8;
+    margin-top:12px;
 }
 
 footer {
-    text-align: center;
-    color: #56647b;
-    font-size: 11px;
-    padding: 20px;
+    text-align:center;
+    font-size:9px;
+    letter-spacing:1.5px;
+    color:#50617b;
+    margin-top:13px;
 }
 
-@media(max-width: 650px) {
-    .controls, .dashboard {
-        grid-template-columns: 1fr;
-    }
+@media(min-height:850px) {
+    body {padding-top:25px}
+    .chart-container {height:225px}
+}
 
-    .metrics {
-        grid-template-columns: 1fr;
-    }
+@media(max-width:800px) {
+    .main-grid {grid-template-columns:1fr 1fr}
+    .next-panel {grid-column:span 2}
+}
 
-    h1 { font-size: 26px; }
+@media(max-width:550px) {
+    body {padding:12px}
+    header {align-items:flex-start;gap:10px}
+    h1 {font-size:20px}
+    .status {font-size:8px}
+    .controls {grid-template-columns:1fr 1fr}
+    .metrics {grid-template-columns:1fr 1fr}
+    .main-grid {grid-template-columns:1fr}
+    .next-panel {grid-column:auto}
 }
 </style>
 </head>
@@ -233,29 +291,32 @@ footer {
 <div class="container">
 
 <header>
-    <div class="eyebrow">STATISTICAL ANALYSIS / 001</div>
-    <h1>Streak Probability Calculator</h1>
-    <div class="subtitle">
-        Probability modelling for consecutive independent outcomes.
+    <div>
+        <div class="eyebrow">STATISTICAL ANALYSIS / 001</div>
+        <h1>Streak Probability</h1>
+        <div class="subtitle">Probability modelling and outcome analysis</div>
     </div>
+    <div class="status">LIVE CALCULATIONS</div>
 </header>
 
-<div class="panel">
-    <div class="section-title">MODEL PARAMETERS</div>
-
-    <div class="controls">
-        <div>
-            <label for="streak">CONSECUTIVE OUTCOMES (X)</label>
-            <input type="number" id="streak" min="1" max="10000" value="5">
-        </div>
-
-        <div>
-            <label for="outcome">TARGET OUTCOME</label>
-            <select id="outcome">
-                <option value="win">Win</option>
-                <option value="loss">Loss</option>
-            </select>
-        </div>
+<div class="panel controls">
+    <div>
+        <label>CONSECUTIVE GAMES (X)</label>
+        <input type="number" id="streak" min="1" max="10000" value="5">
+    </div>
+    <div>
+        <label>STREAK TYPE</label>
+        <select id="outcome">
+            <option value="win">Winning streak</option>
+            <option value="loss">Losing streak</option>
+        </select>
+    </div>
+    <div>
+        <label>NEXT GAME OUTCOME</label>
+        <select id="nextOutcome">
+            <option value="win">Calculate next win</option>
+            <option value="loss">Calculate next loss</option>
+        </select>
     </div>
 </div>
 
@@ -263,204 +324,238 @@ footer {
     <div class="metric">
         <div class="metric-label">STREAK PROBABILITY</div>
         <div class="metric-value blue" id="probability">1.024%</div>
-        <div class="metric-description">Chance per X-game block</div>
+        <div class="metric-desc">Probability of X consecutive results</div>
     </div>
 
     <div class="metric">
         <div class="metric-label">RELATIVE ODDS</div>
         <div class="metric-value" id="odds">1 in 97.66</div>
-        <div class="metric-description">One success per N independent blocks, on average</div>
+        <div class="metric-desc">Per independent X-game block</div>
     </div>
 
     <div class="metric">
         <div class="metric-label">EXPECTED WAIT</div>
         <div class="metric-value" id="waiting">--</div>
-        <div class="metric-description">Expected games until first streak</div>
+        <div class="metric-desc">Games until first selected streak</div>
     </div>
 </div>
 
-<div class="dashboard">
+<div class="main-grid">
 
     <div class="panel">
         <div class="section-title">PROBABILITY DISTRIBUTION</div>
 
         <div class="chart-container">
             <canvas id="pieChart"></canvas>
+            <div class="center-label">
+                <strong id="chartCenter">1.024%</strong>
+                <span>STREAK CHANCE</span>
+            </div>
         </div>
 
-        <div class="note" style="text-align:center;margin-top:18px">
-            Target streak compared with all other possible outcomes.
+        <div class="math-note">
+            Selected streak versus all other possible outcomes
+            in a block of X games.
         </div>
     </div>
 
     <div class="panel">
         <div class="section-title">OUTCOME COMPARISON</div>
 
-        <div class="bar-row">
-            <div class="bar-heading">
-                <span class="green">WIN STREAK</span>
-                <span id="winText">1.024%</span>
-            </div>
-            <div class="track">
-                <div class="fill green-fill" id="winBar"></div>
-            </div>
+        <div class="result-row">
+            <span class="green">WIN STREAK</span>
+            <span id="winText">1.024%</span>
+        </div>
+        <div class="track">
+            <div class="fill green-fill" id="winBar"></div>
         </div>
 
-        <div class="bar-row">
-            <div class="bar-heading">
-                <span class="red">LOSS STREAK</span>
-                <span id="lossText">7.776%</span>
-            </div>
-            <div class="track">
-                <div class="fill red-fill" id="lossBar"></div>
-            </div>
+        <div class="result-row">
+            <span class="red">LOSS STREAK</span>
+            <span id="lossText">7.776%</span>
+        </div>
+        <div class="track">
+            <div class="fill red-fill" id="lossBar"></div>
         </div>
 
         <div class="formula">
-            <div class="section-title">PROBABILITY FORMULA</div>
+            <div class="section-title">STREAK FORMULA</div>
             <div class="formula-main" id="formula">P(X) = 0.4⁵</div>
-            <div class="formula-detail" id="calculation">
-                P(X) = 0.01024
-            </div>
+            <div class="formula-detail" id="calculation"></div>
+        </div>
+
+        <div class="math-note">
+            P(X) = p<sup>X</sup><br>
+            p = selected outcome probability
         </div>
     </div>
-</div>
 
-<div class="panel">
-    <div class="section-title">MATHEMATICAL MODEL</div>
+    <div class="panel next-panel">
+        <div class="section-title">NEXT GAME PROBABILITY</div>
 
-    <div class="formula-main">
-        P(X consecutive outcomes) = p<sup>X</sup>
+        <div class="next-card">
+            <div class="metric-label">CHANCE OF NEXT SELECTED RESULT</div>
+            <div class="metric-value green" id="nextChance">40%</div>
+            <div class="metric-desc" id="nextDescription">
+                Probability of winning the next game
+            </div>
+        </div>
+
+        <div class="next-row">
+            <span class="green">WIN</span>
+            <strong id="nextWin">40%</strong>
+        </div>
+        <div class="track">
+            <div class="fill green-fill" style="width:40%"></div>
+        </div>
+
+        <div class="next-row">
+            <span class="red">LOSS</span>
+            <strong id="nextLoss">60%</strong>
+        </div>
+        <div class="track">
+            <div class="fill red-fill" style="width:60%"></div>
+        </div>
+
+        <div class="formula">
+            <div class="section-title">NEXT GAME MATHEMATICS</div>
+            <div class="formula-main" id="nextFormula">P(W) = 0.40</div>
+            <div class="formula-detail" id="nextCalculation">
+                P(L) = 0.60<br>
+                P(W) + P(L) = 1
+            </div>
+        </div>
+
+        <div class="math-note">
+            Previous independent results do not change the
+            next game's probability.
+        </div>
     </div>
 
-    <div class="note">
-        p = Probability of the selected outcome<br>
-        X = Number of consecutive outcomes<br>
-        P(X) = Probability of the complete streak
-        <br><br>
-        Win probability: 0.40<br>
-        Loss probability: 0.60
-        <br><br>
-        The expected waiting time uses overlapping streaks and is calculated
-        as (1 - p<sup>X</sup>) / ((1-p) × p<sup>X</sup>)
-        for independent games with a fixed outcome probability.
-    </div>
 </div>
 
 <footer>
-    PROBABILITY ENGINE V1.0 · INDEPENDENT TRIAL MODEL
+    PROBABILITY ENGINE V2.0 · INDEPENDENT TRIAL MODEL
 </footer>
-
 </div>
 
 <script>
-const input = document.getElementById("streak");
-const outcome = document.getElementById("outcome");
+const $ = id => document.getElementById(id);
 
-const chart = new Chart(document.getElementById("pieChart"), {
-    type: "doughnut",
-    data: {
-        labels: ["Target streak", "All other outcomes"],
-        datasets: [{
-            data: [1, 99],
-            backgroundColor: ["#6d9eff", "#26344a"],
-            borderWidth: 0,
-            hoverOffset: 7
+const chart = new Chart($("pieChart"), {
+    type:"pie",
+    data:{
+        labels:["Selected streak","Everything else"],
+        datasets:[{
+            data:[1.024,98.976],
+            backgroundColor:["#73a5ff","#293a52"],
+            borderColor:"#121b2b",
+            borderWidth:3,
+            hoverOffset:8
         }]
     },
-    options: {
-        responsive: true,
-        cutout: "72%",
-        plugins: {
-            legend: {
-                position: "bottom",
-                labels: {
-                    color: "#aab8cc",
-                    padding: 20,
-                    usePointStyle: true
+    options:{
+        responsive:true,
+        maintainAspectRatio:false,
+        plugins:{
+            legend:{
+                position:"bottom",
+                labels:{
+                    color:"#aebdd1",
+                    padding:13,
+                    usePointStyle:true,
+                    font:{size:10}
+                }
+            },
+            tooltip:{
+                callbacks:{
+                    label:c => c.label+": "+format(c.raw)+"%"
                 }
             }
         }
     }
 });
 
-function percent(v) {
-    if (v === 0) return "0%";
-    if (v < 0.000001) return v.toExponential(4) + "%";
-    return v.toLocaleString("en-US", {
-        maximumSignificantDigits: 7
-    }) + "%";
+function format(v) {
+    if(v===0) return "0";
+    if(v<0.000001) return v.toExponential(4);
+    return v.toLocaleString("en-US",{
+        maximumSignificantDigits:6
+    });
 }
 
 function update() {
-    const x = Math.min(10000, Math.max(1,
-        Math.floor(Number(input.value) || 1)));
+    const x=Math.min(10000,Math.max(1,
+        Math.floor(Number($("streak").value)||1)));
 
-    const type = outcome.value;
-    const p = type === "win" ? 0.4 : 0.6;
-    const wins = Math.pow(0.4, x);
-    const losses = Math.pow(0.6, x);
-    const selected = type === "win" ? wins : losses;
-    const other = 1 - selected;
+    const type=$("outcome").value;
+    const next=$("nextOutcome").value;
 
-    const odds = 1 / selected;
+    const p=type==="win"?0.4:0.6;
+    const wins=Math.pow(0.4,x);
+    const losses=Math.pow(0.6,x);
+    const selected=type==="win"?wins:losses;
 
-    // Expected waiting time for the first occurrence
-    const expected = (1 - selected) / ((1 - p) * selected);
+    const percentage=selected*100;
+    const expected=(1-selected)/((1-p)*selected);
 
-    document.getElementById("probability").textContent =
-        percent(selected * 100);
+    $("probability").textContent=format(percentage)+"%";
+    $("chartCenter").textContent=format(percentage)+"%";
+    $("odds").textContent="1 in "+format(1/selected);
 
-    document.getElementById("odds").textContent =
-        "1 in " + odds.toLocaleString("en-US", {
-            maximumSignificantDigits: 6
-        });
+    $("waiting").textContent=expected>1e12?
+        expected.toExponential(3):
+        format(expected)+" games";
 
-    document.getElementById("waiting").textContent =
-        expected > 1e12
-            ? expected.toExponential(3)
-            : expected.toLocaleString("en-US", {
-                maximumSignificantDigits: 6
-            }) + " games";
+    $("winText").textContent=format(wins*100)+"%";
+    $("lossText").textContent=format(losses*100)+"%";
 
-    document.getElementById("winText").textContent =
-        percent(wins * 100);
+    $("winBar").style.width=(wins*100)+"%";
+    $("lossBar").style.width=(losses*100)+"%";
 
-    document.getElementById("lossText").textContent =
-        percent(losses * 100);
+    $("formula").textContent="P(X) = "+p.toFixed(2)+"^"+x;
+    $("calculation").textContent=
+        "P(X) = "+selected.toExponential(6)+
+        " | Percentage = "+format(percentage)+"%";
 
-    // Log-scaled bars preserve visibility of very small probabilities
-    const winWidth = wins > 0 ? Math.max(0.5, wins * 100) : 0;
-    const lossWidth = losses > 0 ? Math.max(0.5, losses * 100) : 0;
-
-    document.getElementById("winBar").style.width =
-        Math.min(100, winWidth) + "%";
-
-    document.getElementById("lossBar").style.width =
-        Math.min(100, lossWidth) + "%";
-
-    document.getElementById("formula").textContent =
-        "P(X) = " + p.toFixed(2) + "^" + x;
-
-    document.getElementById("calculation").textContent =
-        "P(X) = " + selected.toExponential(6) +
-        "  |  Percentage = " + percent(selected * 100);
-
-    chart.data.datasets[0].data = [
-        selected * 100,
-        other * 100
+    chart.data.datasets[0].data=[
+        percentage,
+        100-percentage
     ];
 
-    chart.data.datasets[0].backgroundColor = [
-        type === "win" ? "#38d9a9" : "#ff627d",
-        "#26344a"
+    chart.data.datasets[0].backgroundColor=[
+        type==="win"?"#39d9a7":"#ff627d",
+        "#293a52"
     ];
 
     chart.update();
+
+    // Next game probabilities
+    const nextP=next==="win"?0.4:0.6;
+    const nextColor=next==="win"?"var(--green)":"var(--red)";
+
+    $("nextChance").textContent=format(nextP*100)+"%";
+    $("nextChance").style.color=nextColor;
+
+    $("nextDescription").textContent=
+        "Probability of "+(next==="win"?"winning":"losing")+
+        " the next game";
+
+    $("nextWin").textContent="40%";
+    $("nextLoss").textContent="60%";
+
+    $("nextFormula").textContent=
+        "P("+(next==="win"?"W":"L")+") = "+nextP.toFixed(2);
+
+    $("nextCalculation").innerHTML=
+        "P(W) = 0.40<br>P(L) = 0.60<br>"+
+        "P(W) + P(L) = 1.00<br>"+
+        "Selected probability = "+nextP.toFixed(2);
 }
 
-input.addEventListener("input", update);
-outcome.addEventListener("change", update);
+$("streak").addEventListener("input",update);
+$("outcome").addEventListener("change",update);
+$("nextOutcome").addEventListener("change",update);
 
 update();
 </script>
