@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -26,7 +25,7 @@ body {
     margin:0;
     padding:16px 22px;
     min-height:100vh;
-    background:var(--bg);
+    background:radial-gradient(ellipse at top,#101d32 0%,var(--bg) 65%);
     color:var(--text);
     font-family:Arial,sans-serif;
 }
@@ -67,14 +66,21 @@ h1 {
     border-radius:6px;
     font-size:10px;
     letter-spacing:1px;
+    background:#39d9a710;
 }
 
 .panel {
-    background:var(--panel);
+    background:linear-gradient(145deg,#142136,var(--panel));
     border:1px solid var(--border);
     border-radius:11px;
     padding:17px;
     min-width:0;
+    box-shadow:0 5px 20px #00000015;
+    transition:border-color .2s,transform .2s;
+}
+
+.panel:hover,.metric:hover {
+    border-color:#405b7d;
 }
 
 .section-title {
@@ -108,10 +114,24 @@ input,select {
     padding:12px;
     font-size:14px;
     outline:none;
+    transition:border-color .2s,box-shadow .2s;
 }
 
 input:focus,select:focus {
     border-color:var(--blue);
+    box-shadow:0 0 0 3px #73a5ff15;
+}
+
+.rate-controls {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+}
+
+.rate-hint {
+    color:var(--muted);
+    font-size:9px;
+    margin-top:7px;
 }
 
 .metrics {
@@ -122,11 +142,16 @@ input:focus,select:focus {
 }
 
 .metric {
-    background:var(--panel);
+    background:linear-gradient(145deg,#142136,var(--panel));
     border:1px solid var(--border);
     border-radius:10px;
     padding:15px;
     min-width:0;
+    transition:border-color .2s,transform .2s;
+}
+
+.metric:hover {
+    transform:translateY(-2px);
 }
 
 .metric-label {
@@ -269,6 +294,10 @@ summary {
     letter-spacing:1px;
 }
 
+summary:hover {
+    background:#73a5ff09;
+}
+
 .math-content {
     padding:16px;
     border-top:1px solid var(--border);
@@ -279,6 +308,7 @@ summary {
     padding:13px;
     border-radius:7px;
     margin-bottom:10px;
+    border:1px solid #293a523d;
 }
 
 .math-block h3 {
@@ -358,30 +388,45 @@ summary {
             <option value="win">Consecutive wins</option>
         </select>
     </div>
+
+    <div style="grid-column:1/-1">
+        <div class="section-title">CUSTOMIZE GAME PROBABILITIES</div>
+        <div class="rate-controls">
+            <div>
+                <label>WIN RATE (%)</label>
+                <input type="number" id="winRate" min="0" max="100" step="0.1" value="40">
+            </div>
+            <div>
+                <label>LOSS RATE (%)</label>
+                <input type="number" id="lossRate" min="0" max="100" step="0.1" value="60">
+            </div>
+        </div>
+        <div class="rate-hint">Changing either rate automatically adjusts the other. Total probability always equals 100%.</div>
+    </div>
 </div>
 
 <div class="metrics">
     <div class="metric">
         <div class="metric-label">STREAK PROBABILITY</div>
         <div class="metric-value blue" id="streakChance">0.01306%</div>
-        <div class="metric-desc">Chance of exact X-game streak</div>
+        <div class="metric-desc">Chance of selected X-game sequence</div>
     </div>
 
     <div class="metric">
         <div class="metric-label">NEXT GAME WIN</div>
-        <div class="metric-value green">40%</div>
+        <div class="metric-value green" id="nextWin">40%</div>
         <div class="metric-desc">Independent game probability</div>
     </div>
 
     <div class="metric">
         <div class="metric-label">NEXT GAME LOSS</div>
-        <div class="metric-value red">60%</div>
+        <div class="metric-value red" id="nextLoss">60%</div>
         <div class="metric-desc">Independent game probability</div>
     </div>
 
     <div class="metric">
         <div class="metric-label">EXPECTED WAIT FOR WIN</div>
-        <div class="metric-value blue">2.5</div>
+        <div class="metric-value blue" id="expectedWait">2.5</div>
         <div class="metric-desc">Games on average</div>
     </div>
 </div>
@@ -408,29 +453,32 @@ summary {
     <div class="panel">
         <div class="section-title">BASE GAME PROBABILITIES</div>
 
+        <div class="chart-container" style="height:170px">
+            <canvas id="rateChart"></canvas>
+        </div>
+
         <div class="row">
             <span class="green">WIN</span>
-            <strong>40%</strong>
+            <strong id="winDisplay">40%</strong>
         </div>
         <div class="track">
-            <div class="fill green-fill" style="width:40%"></div>
+            <div class="fill green-fill" id="winBar" style="width:40%"></div>
         </div>
 
         <div class="row">
             <span class="red">LOSS</span>
-            <strong>60%</strong>
+            <strong id="lossDisplay">60%</strong>
         </div>
         <div class="track">
-            <div class="fill red-fill" style="width:60%"></div>
+            <div class="fill red-fill" id="lossBar" style="width:60%"></div>
         </div>
 
         <div class="formula">
             <div class="section-title">NEXT GAME MATHEMATICS</div>
-            <div class="formula-main">P(W) = 0.40</div>
-            <div class="formula-detail">
+            <div class="formula-main" id="winFormula">P(W) = 0.40</div>
+            <div class="formula-detail" id="rateFormula">
                 P(L) = 0.60<br>
-                P(W) + P(L) = 1<br>
-                P(W | previous losses) = 0.40
+                P(W) + P(L) = 1
             </div>
         </div>
 
@@ -498,6 +546,11 @@ summary {
             <p id="math6"></p>
         </div>
 
+        <div class="math-block">
+            <h3>07 / EXPECTED WAIT FOR SELECTED STREAK</h3>
+            <p id="math7"></p>
+        </div>
+
     </div>
 </details>
 
@@ -518,8 +571,13 @@ summary {
 <script>
 const $ = id => document.getElementById(id);
 
-const WIN = 0.40;
-const LOSS = 0.60;
+let WIN = 0.40;
+let LOSS = 0.60;
+
+const LOG = Math.log;
+const EXP = Math.exp;
+const SQRT = Math.sqrt;
+const POW = Math.pow;
 
 function fmt(n) {
     if (!Number.isFinite(n)) return "N/A";
@@ -527,16 +585,36 @@ function fmt(n) {
     if (Math.abs(n) < 0.000001) return n.toExponential(5);
 
     return n.toLocaleString("en-GB", {
-        maximumSignificantDigits: 7
+        maximumSignificantDigits:7
     });
 }
 
 function percent(n) {
+    if (Number.isNaN(n)) return "N/A";
     return fmt(n * 100) + "%";
 }
 
+// Numerically stable probability calculation
+function probabilityPower(p,n) {
+    if (n === 0) return 1;
+    if (p === 0) return 0;
+    if (p === 1) return 1;
+    return EXP(n * LOG(p));
+}
+
+// Stable complement calculation
+function atLeastOne(p,n) {
+    if (p <= 0) return 0;
+    if (p >= 1) return 1;
+
+    return -Math.expm1(n * LOG1P(-p));
+}
+
+const LOG1P = Math.log1p;
+
+// Main streak chart
 const chart = new Chart($("pieChart"), {
-    type:"pie",
+    type:"doughnut",
     data:{
         labels:["Selected streak","Everything else"],
         datasets:[{
@@ -545,6 +623,42 @@ const chart = new Chart($("pieChart"), {
             borderColor:"#111b2b",
             borderWidth:3,
             hoverOffset:8
+        }]
+    },
+    options:{
+        responsive:true,
+        maintainAspectRatio:false,
+        cutout:"66%",
+        plugins:{
+            legend:{
+                position:"bottom",
+                labels:{
+                    color:"#aebdd1",
+                    padding:13,
+                    usePointStyle:true,
+                    font:{size:10}
+                }
+            },
+            tooltip:{
+                callbacks:{
+                    label:c => c.label+": "+fmt(c.raw)+"%"
+                }
+            }
+        }
+    }
+});
+
+// Win/loss pie chart
+const rateChart = new Chart($("rateChart"), {
+    type:"pie",
+    data:{
+        labels:["Wins","Losses"],
+        datasets:[{
+            data:[40,60],
+            backgroundColor:["#39d9a7","#ff627d"],
+            borderColor:"#111b2b",
+            borderWidth:3,
+            hoverOffset:9
         }]
     },
     options:{
@@ -569,131 +683,227 @@ const chart = new Chart($("pieChart"), {
     }
 });
 
+// Binomial coefficient using the smaller k
+function combination(n,k) {
+    k = Math.min(k,n-k);
+
+    if (k < 0 || k > n) return 0;
+
+    let result = 1;
+
+    for(let i=1;i<=k;i++) {
+        result *= (n-i+1)/i;
+    }
+
+    return result;
+}
+
+// Expected waiting time for a run of x successes
+function expectedRunWait(p,x) {
+    if (p === 0) return Infinity;
+    if (p === 1) return x;
+
+    const logPX = x * LOG(p);
+
+    if (logPX < -700) return Infinity;
+
+    return Math.expm1(-logPX)/(1-p);
+}
+
 function update() {
-    const x = Math.min(10000, Math.max(1,
-        Math.floor(Number($("streak").value) || 1)));
+    const x = Math.min(10000,Math.max(1,
+        Math.floor(Number($("streak").value)||1)));
+
+    $("streak").value = x;
 
     const type = $("outcome").value;
 
     const p = type === "win" ? WIN : LOSS;
-    const streakProbability = Math.pow(p,x);
-
+    const streakProbability = probabilityPower(p,x);
     const streakPercentage = streakProbability*100;
 
-    // Exact selected streak probability
+    // Main metrics
     $("streakChance").textContent = percent(streakProbability);
     $("chartCenter").textContent = percent(streakProbability);
 
-    // Update chart
+    $("nextWin").textContent = percent(WIN);
+    $("nextLoss").textContent = percent(LOSS);
+    $("expectedWait").textContent =
+        WIN === 0 ? "∞" : fmt(1/WIN);
+
+    // Streak chart
     chart.data.datasets[0].data = [
         streakPercentage,
         100-streakPercentage
     ];
+
     chart.data.labels = [
         x+" consecutive "+(type==="win"?"wins":"losses"),
         "Everything else"
     ];
-    chart.update();
+
+    chart.update("none");
+
+    // Win/loss chart
+    rateChart.data.datasets[0].data = [
+        WIN*100,
+        LOSS*100
+    ];
+
+    rateChart.update("none");
+
+    // Probability bars
+    $("winDisplay").textContent = percent(WIN);
+    $("lossDisplay").textContent = percent(LOSS);
+
+    $("winBar").style.width = (WIN*100)+"%";
+    $("lossBar").style.width = (LOSS*100)+"%";
+
+    // Mathematical formulas
+    $("winFormula").textContent =
+        "P(W) = "+fmt(WIN);
+
+    $("rateFormula").innerHTML =
+        "P(L) = "+fmt(LOSS)+"<br>"+
+        "P(W) + P(L) = "+fmt(WIN+LOSS)+"<br>"+
+        "P(W | previous results) = "+fmt(WIN);
 
     // Future probabilities
     const windows = [5,10,20];
     let futureHTML = "";
 
     windows.forEach(n => {
-        const atLeastOneWin = 1-Math.pow(LOSS,n);
+        const chance = atLeastOne(WIN,n);
+
         futureHTML += `
         <div class="future-item">
             <div class="future-heading">
                 <span>At least one win in ${n} games</span>
-                <strong class="green">${percent(atLeastOneWin)}</strong>
+                <strong class="green">${percent(chance)}</strong>
             </div>
             <div class="track">
                 <div class="fill green-fill"
-                     style="width:${atLeastOneWin*100}%"></div>
+                     style="width:${chance*100}%"></div>
             </div>
         </div>`;
     });
 
     $("futureResults").innerHTML = futureHTML;
 
-    const fiveWinChance = 1-Math.pow(LOSS,5);
+    const fiveWinChance = atLeastOne(WIN,5);
 
     $("futureFormula").textContent =
-        "1 - 0.6⁵ = "+percent(fiveWinChance);
+        "1 - "+fmt(LOSS)+"⁵";
 
     $("futureCalculation").textContent =
-        "1 - (0.6 × 0.6 × 0.6 × 0.6 × 0.6) = "+
+        "1 - ("+fmt(LOSS)+")⁵ = "+
         percent(fiveWinChance);
 
-    // Exact mathematical analysis
+    // 01 Exact streak probability
     $("math1").innerHTML =
         "P(X) = p<sup>X</sup><br>"+
-        "p = "+p+"<br>"+
+        "p = "+fmt(p)+"<br>"+
         "X = "+x+"<br>"+
-        "P(X) = "+p+"<sup>"+x+"</sup><br>"+
+        "P(X) = "+fmt(p)+"<sup>"+x+"</sup><br>"+
         "P(X) = "+streakProbability.toExponential(8)+"<br>"+
         "Percentage = "+percent(streakProbability);
 
+    // 02 Conditional probability
     $("math2").innerHTML =
-        "P(W | L<sup>"+x+"</sup>) = P(W) × P(L<sup>"+x+
-        "</sup>)/P(L<sup>"+x+"</sup>)<br>"+
-        "For independent games, the previous loss sequence "+
-        "does not affect the next result.<br>"+
-        "P(W | L<sup>"+x+"</sup>) = 0.40<br>"+
-        "P(L | L<sup>"+x+"</sup>) = 0.60";
+        "P(W | L<sup>"+x+"</sup>) = P(W)<br>"+
+        "For independent games, previous outcomes do not "+
+        "change the next game's probability.<br>"+
+        "P(W | L<sup>"+x+"</sup>) = "+fmt(WIN)+"<br>"+
+        "P(L | L<sup>"+x+"</sup>) = "+fmt(LOSS);
 
+    // 03 Complement probability
     $("math3").innerHTML =
         "P(at least one win in n games) = 1 - P(no wins)<br>"+
-        "= 1 - (0.60)<sup>n</sup><br>"+
+        "= 1 - (1 - p)<sup>n</sup><br>"+
         "For n = 5: "+percent(fiveWinChance)+"<br>"+
-        "For n = 10: "+percent(1-Math.pow(LOSS,10))+"<br>"+
-        "For n = 20: "+percent(1-Math.pow(LOSS,20));
+        "For n = 10: "+percent(atLeastOne(WIN,10))+"<br>"+
+        "For n = 20: "+percent(atLeastOne(WIN,20));
 
-    // Geometric waiting time for a win
-    const expectedWinWait = 1/WIN;
-    const variance = (1-WIN)/(WIN*WIN);
-    const sd = Math.sqrt(variance);
+    // 04 Expected waiting time
+    const expectedWinWait = WIN === 0 ? Infinity : 1/WIN;
+    const variance = WIN === 0 ? Infinity : LOSS/(WIN*WIN);
+    const sd = SQRT(variance);
 
     $("math4").innerHTML =
         "E(T) = 1/p<br>"+
-        "E(T) = 1/0.40 = "+expectedWinWait+" games<br>"+
-        "Var(T) = (1-p)/p² = "+variance+"<br>"+
-        "Standard deviation = "+sd.toFixed(4)+" games.";
+        "E(T) = 1/"+fmt(WIN)+" = "+fmt(expectedWinWait)+" games<br>"+
+        "Var(T) = (1-p)/p² = "+fmt(variance)+"<br>"+
+        "Standard deviation = "+fmt(sd)+" games.";
 
-    // Binomial distribution for the next 5 games
+    // 05 Binomial distribution
     const n = 5;
     const k = 2;
 
-    function combination(n,k) {
-        let result=1;
-        for(let i=1;i<=k;i++) {
-            result=result*(n-i+1)/i;
-        }
-        return result;
-    }
-
     const exactlyTwo =
         combination(n,k) *
-        Math.pow(WIN,k) *
-        Math.pow(LOSS,n-k);
+        POW(WIN,k) *
+        POW(LOSS,n-k);
 
     $("math5").innerHTML =
         "P(K = k) = C(n,k) × p<sup>k</sup> × (1-p)<sup>n-k</sup><br>"+
         "For exactly 2 wins in 5 games:<br>"+
-        "C(5,2) × 0.4² × 0.6³<br>"+
+        "C(5,2) × "+fmt(WIN)+"² × "+fmt(LOSS)+"³<br>"+
         "Probability = "+percent(exactlyTwo);
 
+    // 06 Variance and standard deviation
     const binomialMean = n*WIN;
     const binomialVariance = n*WIN*LOSS;
-    const binomialSD = Math.sqrt(binomialVariance);
+    const binomialSD = SQRT(binomialVariance);
 
     $("math6").innerHTML =
         "For 5 independent games:<br>"+
-        "Mean = np = "+binomialMean+" wins<br>"+
-        "Variance = np(1-p) = "+binomialVariance+"<br>"+
-        "Standard deviation = "+binomialSD.toFixed(4);
+        "Mean = np = "+fmt(binomialMean)+" wins<br>"+
+        "Variance = np(1-p) = "+fmt(binomialVariance)+"<br>"+
+        "Standard deviation = "+fmt(binomialSD);
 
+    // 07 Expected waiting time for selected streak
+    const streakWait = expectedRunWait(p,x);
+
+    $("math7").innerHTML =
+        "Expected waiting time for X consecutive successes:<br>"+
+        "E(T) = (1 - p<sup>X</sup>) / ((1-p) × p<sup>X</sup>)<br>"+
+        "p = "+fmt(p)+"<br>"+
+        "X = "+x+"<br>"+
+        "P(X) = "+streakProbability.toExponential(8)+"<br>"+
+        "Expected waiting time = "+fmt(streakWait)+" games<br>"+
+        "This is the expected time until the selected consecutive "+
+        "streak first occurs, including overlapping attempts.";
 }
+
+// Win rate customization
+$("winRate").addEventListener("change",() => {
+    const value = Number($("winRate").value);
+
+    WIN = Math.min(100,Math.max(0,
+        Number.isFinite(value) ? value : 40))/100;
+
+    LOSS = 1-WIN;
+
+    $("winRate").value = fmt(WIN*100);
+    $("lossRate").value = fmt(LOSS*100);
+
+    update();
+});
+
+// Loss rate customization
+$("lossRate").addEventListener("change",() => {
+    const value = Number($("lossRate").value);
+
+    LOSS = Math.min(100,Math.max(0,
+        Number.isFinite(value) ? value : 60))/100;
+
+    WIN = 1-LOSS;
+
+    $("lossRate").value = fmt(LOSS*100);
+    $("winRate").value = fmt(WIN*100);
+
+    update();
+});
 
 $("streak").addEventListener("input",update);
 $("outcome").addEventListener("change",update);
